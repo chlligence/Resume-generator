@@ -19,7 +19,6 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { MODULES, CONTENT_OF_MODULE } from '@/helpers/contant';
 import type { ResumeConfig, ThemeConfig } from '../types';
 import { ConfigTheme } from './ConfigTheme';
-import { Templates } from './Templates';
 import './index.less';
 import useThrottle from '@/hooks/useThrottle';
 
@@ -30,8 +29,6 @@ type Props = {
   onValueChange: (v: Partial<ResumeConfig>) => void;
   theme: ThemeConfig;
   onThemeChange: (v: Partial<ThemeConfig>) => void;
-  template: string;
-  onTemplateChange: (v: string) => void;
 
   style?: object;
 };
@@ -104,7 +101,7 @@ export const Drawer: React.FC<Props> = props => {
     800
   );
 
-  const [type, setType] = useState('template');
+  const [type, setType] = useState('theme');
 
   const swapItems = (moduleKey: string, oldIdx: number, newIdx: number) => {
     const newValues = _.clone(_.get(props.value, moduleKey, []));
@@ -313,8 +310,8 @@ export const Drawer: React.FC<Props> = props => {
       <AntdDrawer
         title={
           <Radio.Group value={type} onChange={e => setType(e.target.value)}>
-            <Radio.Button value="template">
-              <FormattedMessage id="选择模板" />
+            <Radio.Button value="theme">
+              <FormattedMessage id="主题配置" />
             </Radio.Button>
             <Radio.Button value="module">
               <FormattedMessage id="配置简历" />
@@ -329,17 +326,10 @@ export const Drawer: React.FC<Props> = props => {
         {type === 'module' ? (
           moduleContent
         ) : (
-          // type === 'theme'
-          <>
-            <ConfigTheme
-              {...props.theme}
-              onChange={v => props.onThemeChange(v)}
-            />
-            <Templates
-              template={props.template}
-              onChange={v => props.onTemplateChange(v)}
-            />
-          </>
+          <ConfigTheme
+            {...props.theme}
+            onChange={v => props.onThemeChange(v)}
+          />
         )}
       </AntdDrawer>
     </>

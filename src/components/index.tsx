@@ -2,7 +2,6 @@ import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { Button, Affix, Upload, Spin, message, Alert, Modal } from 'antd';
 import type { RcFile } from 'antd/lib/upload';
 import _ from 'lodash-es';
-import qs from 'query-string';
 import jsonUrl from 'json-url';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { getLanguage } from '@/i18n';
@@ -38,38 +37,6 @@ export const Page: React.FC = () => {
     color: '#2f5785',
     tagColor: '#8bc34a',
   });
-
-  useEffect(() => {
-    const {
-      pathname,
-      hash: currentHash,
-      search: currentSearch,
-    } = window.location;
-    const hash = currentHash === '#/' ? '' : currentHash;
-    const searchObj = qs.parse(currentSearch);
-    if (!searchObj.template) {
-      const search = qs.stringify({
-        template: config?.template || 'template1',
-        ...qs.parse(currentSearch),
-      });
-      window.location.href = `${pathname}?${search}${hash}`;
-    }
-  }, [config]);
-
-  const updateTemplate = (value: string) => {
-    const {
-      pathname,
-      hash: currentHash,
-      search: currentSearch,
-    } = window.location;
-    const hash = currentHash === '#/' ? '' : currentHash;
-    const search = qs.stringify({
-      ...qs.parse(currentSearch),
-      template: value,
-    });
-
-    window.location.href = `${pathname}?${search}${hash}`;
-  };
 
   const changeConfig = (v: Partial<ResumeConfig>) => {
     setConfig(
@@ -219,17 +186,6 @@ export const Page: React.FC = () => {
     exportDataToLocal(getConfigJson(), `${user}'s resume info`);
   };
 
-  const handleSharing = () => {
-    const fullConfig = getConfigJson();
-    codec.compress(fullConfig).then(data => {
-      const url = new URL(window.location.href);
-      url.searchParams.set('data', data);
-
-      console.log('sharing url', url.toString());
-      copyToClipboard(url.toString());
-    });
-  };
-
   return (
     <React.Fragment>
       <Spin spinning={loading}>
@@ -270,13 +226,7 @@ export const Page: React.FC = () => {
           />
         )}
         <div className="page">
-          {config && (
-            <Resume
-              value={config}
-              theme={theme}
-              template={query.template || 'template1'}
-            />
-          )}
+          {config && <Resume value={config} theme={theme} />}
           {mode === 'edit' && (
             <React.Fragment>
               <Affix offsetTop={0}>
@@ -286,9 +236,6 @@ export const Page: React.FC = () => {
                     onValueChange={onConfigChange}
                     theme={theme}
                     onThemeChange={onThemeChange}
-                    // @ts-ignore
-                    template={query.template || 'template1'}
-                    onTemplateChange={updateTemplate}
                   />
                   <Button type="primary" onClick={copyConfig}>
                     <FormattedMessage id="复制配置" />
@@ -307,9 +254,6 @@ export const Page: React.FC = () => {
                   </Upload>
                   <Button type="primary" onClick={() => window.print()}>
                     <FormattedMessage id="下载 PDF" />
-                  </Button>
-                  <Button type="primary" onClick={handleSharing}>
-                    <FormattedMessage id="分享" />
                   </Button>
                 </Button.Group>
               </Affix>

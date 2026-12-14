@@ -18,8 +18,7 @@
     "react-dnd-html5-backend": "^14.0.0",
     "react-dom": "^17.0.1",
     "react-helmet": "^6.1.0",
-    "react-intl": "^6.2.10",
-    "react-svg": "^14.1.6"
+    "react-intl": "^6.2.10"
   },
   "devDependencies": {
     "@babel/core": "^7.21.0",
@@ -49,11 +48,11 @@
     "typescript": "^4.2.3"
   },
   "scripts": {
-    "start": "cross-env NODE_DEV=development gatsby clean && gatsby develop",
-    "build": "gatsby build --prefix-paths",
+    "start": "node scripts/start.js",
+    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider gatsby build --prefix-paths",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,json,md}\"",
     "clean": "gatsby clean",
-    "deploy": "npm run clean && gatsby build --prefix-paths && gh-pages -d public",
+    "deploy": "npm run clean && npm run build && gh-pages -d public",
     "prepare": "husky install",
     "lint-staged": "lint-staged",
     "i18n-pick": "node ./scripts/i18n-pick.js",
